@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATHAR AI | مساعد أثر الذكي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0918;
+      --card: #161229;
+      --bot-msg: #221c3d;
+      --user-msg: #0f766e;
+      --purple: #7c3aed;
+      --teal: #00cccc;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #280d54 0%, var(--bg) 65%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .chat-container {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .chat-header {
+      background: linear-gradient(90deg, var(--purple), #0e7490);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-header h1 { font-size: 1.15rem; font-weight: 800; }
+    .chat-header span { font-size: 0.78rem; color: #e2e8f0; }
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #00ffcc;
+      margin-left: 6px;
+    }
+    .chat-body {
+      padding: 18px;
+      height: 330px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 11px 15px;
+      border-radius: 16px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+    .msg.bot {
+      background: var(--bot-msg);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.user {
+      background: var(--user-msg);
+      align-self: flex-end;
+      border-bottom-left-radius: 4px;
+    }
+    .quick-prompts {
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      border-top: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.16);
+    }
+    .chip {
+      background: rgba(0, 204, 204, 0.12);
+      color: var(--teal);
+      border: 1px solid rgba(0, 204, 204, 0.35);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .chip:hover { background: var(--teal); color: #0c0918; }
+    .chat-input-bar {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .chat-input-bar input {
+      flex: 1;
+      background: var(--bot-msg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .chat-input-bar input:focus {
+      border-color: var(--teal);
+    }
+    .send-btn {
+      background: linear-gradient(90deg, var(--purple), var(--teal));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .chat-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .wa-btn {
+      background: rgba(0, 204, 204, 0.16);
+      color: var(--teal);
+      border: 1px solid rgba(0, 204, 204, 0.4);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">
+      <div>
+        <h1><span class="status-dot"></span>ATHAR AI Assistant</h1>
+        <span>شات تفاعلي مفتوح من ATHER Coding</span>
+      </div>
+      <span>AI</span>
+    </div>
+
+    <div class="chat-body" id="chatBody">
+      <div class="msg bot">أهلاً بك في <strong>ATHAR</strong>! اكتب سؤالك أو فكرتك بحرية في الشات بالأسفل، أو اختر اقتراحاً سريعاً وسأجيبك فوراً.</div>
+    </div>
+
+    <div class="quick-prompts">
+      <button class="chip" type="button" onclick="handleUserInput('ما هي الخدمات المتاحة؟')">الخدمات</button>
+      <button class="chip" type="button" onclick="handleUserInput('كم مدة التنفيذ؟')">مدة التنفيذ</button>
+      <button class="chip" type="button" onclick="handleUserInput('أريد منيو QR لمطعمي')">منيو QR</button>
+      <button class="chip" type="button" onclick="handleUserInput('كيف أتواصل معكم؟')">التواصل</button>
+    </div>
+
+    <form class="chat-input-bar" id="chatForm">
+      <input type="text" id="userInput" placeholder="اكتب رسالتك هنا..." autocomplete="off" required />
+      <button class="send-btn" type="submit">إرسال</button>
+    </form>
+
+    <div class="chat-footer">
+      <span>واتساب: 01106257996 • @ather.coding</span>
+      <a class="wa-btn" href="https://wa.me/201106257996?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20ATHAR%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%85%D8%B4%D8%B1%D9%88%D8%B9%D9%8A" target="_blank" rel="noopener">واتساب 💬</a>
+    </div>
+  </div>
+
+  <script>
+    const chatBody = document.getElementById("chatBody");
+    const chatForm = document.getElementById("chatForm");
+    const userInput = document.getElementById("userInput");
+
+    function appendMessage(text, sender) {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      chatBody.appendChild(div);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function generateSmartReply(rawText) {
+      const text = rawText.toLowerCase().trim();
+
+      if (/(سلام|اهلا|أهلا|مرحبا|هاي|hi|hello|ازيك|عامل ايه)/.test(text)) {
+        return "أهلاً بك في ATHAR! كيف يمكنني مساعدتك اليوم؟ يمكنك السؤال عن المواقع، منيو QR، التصميم، الألعاب، أو حلول الذكاء الاصطناعي.";
+      }
+      if (/(منيو|qr|كافيه|مطعم|menu)/.test(text)) {
+        return "ننفذ منيو QR تفاعلي سريع على الموبايل مع عرض الأصناف والأسعار وإرسال الطلبات مباشرة إلى واتساب 01106257996.";
+      }
+      if (/(موقع|ويب|صفحة|website|web|برمجة|جيم)/.test(text)) {
+        return "نبرمج ونصمم مواقع ويب عصرية ومتجاوبة مع الموبايل والكمبيوتر، ويمكنك معاينة نماذجنا في قسم العينات بموقع ATHAR.";
+      }
+      if (/(ترميم|صورة|صور|ذكاء|ai|بوت|bot)/.test(text)) {
+        return "نقدم خدمات ترميم وتحسين الصور القديمة بالذكاء الاصطناعي بالإضافة إلى بناء بوتات رد تلقائي مخصصة لخدمة العملاء.";
+      }
+      if (/(تصميم|بوستر|اعلان|إعلان|هوية|لوجو|design)/.test(text)) {
+        return "نصمم بوسترات إعلانية وهويات بصرية جذابة تبرز مشروعك وتناسب منصات التواصل الاجتماعي.";
+      }
+      if (/(لعبة|العاب|ألعاب|تفاعلي|play)/.test(text)) {
+        return "نطور ألعاب ويب مصغرة وتفاعلية تضيف تجربة ممتعة ومميزة لجمهور علامتك التجارية.";
+      }
+      if (/(سعر|اسعار|أسعار|تكلفة|بكام|ميزانية)/.test(text)) {
+        return "تختلف التكلفة حسب تفاصيل المشروع وحجمه، ويمكننا تحديد عرض مناسب لاحتياجك مباشرة عبر واتساب 01106257996.";
+      }
+      if (/(وقت|مدة|متى|بسرعة|تسليم)/.test(text)) {
+        return "تبدأ مدة التنفيذ من أيام قليلة حسب نوع الخدمة وتفاصيلها مع الحرص على الجودة والسرعة.";
+      }
+      if (/(تواصل|واتساب|رقم|انستغرام|انستا|طلب|حجز|whatsapp)/.test(text)) {
+        return "يمكنك التواصل معنا مباشرة عبر واتساب على الرقم 01106257996 أو عبر إنستغرام @ather.coding لتأكيد طلبك.";
+      }
+
+      return `وصلت رسالتك بخصوص "${rawText}". يمكننا تنفيذ حل مخصص يناسب فكرتك داخل ATHAR وATHER Coding — تواصل معنا مباشرة على واتساب 01106257996 لمناقشة التفاصيل.`;
+    }
+
+    function handleUserInput(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      appendMessage(clean, "user");
+
+      setTimeout(() => {
+        const reply = generateSmartReply(clean);
+        appendMessage(reply, "bot");
+      }, 280);
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleUserInput(userInput.value);
+      userInput.value = "";
+    });
+  </script>
+</body>
+</html>
